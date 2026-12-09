@@ -27,12 +27,24 @@
                   }
                 });
 
-                // 确定性短哈希（将含中文路径稳定映射为纯 ASCII 计数键）
-                function pageKey(pathname){
+                // 将首页别名路径统一归一化为规范首页路径，避免 /ai-kb/ 与 /ai-kb/00_全景导航 拆成两份计数
+                function normalizePath(pathname){
                   var s = decodeURIComponent(pathname || '/');
                   while (s.length > 1 && s.charAt(s.length - 1) === '/') {
                     s = s.slice(0, -1);
                   }
+                  if (s === '/ai-kb/00_全景导航' || s === '/ai-kb/index' || s === '/ai-kb/首页' || s === '/ai-kb/全景导航') {
+                    return '/ai-kb';
+                  }
+                  if (s === '/00_全景导航' || s === '/index' || s === '/首页' || s === '/全景导航') {
+                    return '/';
+                  }
+                  return s;
+                }
+
+                // 确定性短哈希（将含中文路径稳定映射为纯 ASCII 计数键）
+                function pageKey(pathname){
+                  var s = normalizePath(pathname);
                   var h = 2166136261;
                   for (var i = 0; i < s.length; i++) {
                     h ^= s.charCodeAt(i);
@@ -200,8 +212,10 @@
                     });
                   }
 
-                  // 1. Vercount 统计本页阅读量与全站访问量
-                  var cleanUrl = window.location.origin + window.location.pathname;
+                  // 1. Vercount 统计本页阅读量与全站访问量（首页别名统一归并到规范首页）
+                  var normP = normalizePath(window.location.pathname);
+                  var vercountPath = normP === '/ai-kb' ? '/ai-kb/' : encodeURI(normP);
+                  var cleanUrl = window.location.origin + vercountPath;
                   fetch('https://events.vercount.one/api/v2/log', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
