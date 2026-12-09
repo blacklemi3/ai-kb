@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr"><head><title>00 · Transformer 整机全貌 | 现代 AI 全景知识库</title><meta charset="utf-8"/><link rel="preload" href="../index-4c87aad0.css" as="style"/><link rel="preload" href="../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="现代 AI 全景知识库"/><meta property="og:title" content="00 · Transformer 整机全貌 | 现代 AI 全景知识库"/><meta property="og:type" content="article"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="00 · Transformer 整机全貌 | 现代 AI 全景知识库"/><meta name="twitter:description" content="上级目录：00_全景导航 ｜ 前置基础：01_分词与向量空间、02_损失函数、反向传播与梯度下降 ｜ 验证脚本：demos/00_transformer_block_walkthrough.py 一、一句话讲透：Transformer 到底是什么？ 很多资料一上来就拆 Q/K/V、RoPE、SwiGLU、GQA，读者看完零件依然不知道整台机器长什么样、数据到底怎么流过去。 抛开所有术语，现代大模型里的 Transformer 整机极其简单，一共只有 3 个部分： 入口（Embedding 查表）：把输入的一串词编号，查表变成一个二维浮点数数组 X（形状 [N, d]：N 个词，每个词 d 个..."/><meta property="og:description" content="上级目录：00_全景导航 ｜ 前置基础：01_分词与向量空间、02_损失函数、反向传播与梯度下降 ｜ 验证脚本：demos/00_transformer_block_walkthrough.py 一、一句话讲透：Transformer 到底是什么？ 很多资料一上来就拆 Q/K/V、RoPE、SwiGLU、GQA，读者看完零件依然不知道整台机器长什么样、数据到底怎么流过去。 抛开所有术语，现代大模型里的 Transformer 整机极其简单，一共只有 3 个部分： 入口（Embedding 查表）：把输入的一串词编号，查表变成一个二维浮点数数组 X（形状 [N, d]：N 个词，每个词 d 个..."/><meta property="og:image:alt" content="上级目录：00_全景导航 ｜ 前置基础：01_分词与向量空间、02_损失函数、反向传播与梯度下降 ｜ 验证脚本：demos/00_transformer_block_walkthrough.py 一、一句话讲透：Transformer 到底是什么？ 很多资料一上来就拆 Q/K/V、RoPE、SwiGLU、GQA，读者看完零件依然不知道整台机器长什么样、数据到底怎么流过去。 抛开所有术语，现代大模型里的 Transformer 整机极其简单，一共只有 3 个部分： 入口（Embedding 查表）：把输入的一串词编号，查表变成一个二维浮点数数组 X（形状 [N, d]：N 个词，每个词 d 个..."/><meta property="og:image" content="https://blacklemi3.github.io/ai-kb/static/og-image.png"/><meta property="og:image:url" content="https://blacklemi3.github.io/ai-kb/static/og-image.png"/><meta name="twitter:image" content="https://blacklemi3.github.io/ai-kb/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="blacklemi3.github.io/ai-kb"/><meta property="og:url" content="https://blacklemi3.github.io/ai-kb/02_%E7%8E%B0%E4%BB%A3llm%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84/00_transformer%E6%95%B4%E6%9C%BA%E5%85%A8%E8%B2%8C"/><meta property="twitter:url" content="https://blacklemi3.github.io/ai-kb/02_%E7%8E%B0%E4%BB%A3llm%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84/00_transformer%E6%95%B4%E6%9C%BA%E5%85%A8%E8%B2%8C"/><link rel="canonical" href="https://blacklemi3.github.io/ai-kb/02_%E7%8E%B0%E4%BB%A3llm%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84/00_transformer%E6%95%B4%E6%9C%BA%E5%85%A8%E8%B2%8C"/><link rel="icon" type="image/svg+xml" href="../static/icon.svg"/><link rel="icon" type="image/png" href="../static/icon.png"/><link rel="apple-touch-icon" href="../static/icon.png"/><meta name="description" content="上级目录：00_全景导航 ｜ 前置基础：01_分词与向量空间、02_损失函数、反向传播与梯度下降 ｜ 验证脚本：demos/00_transformer_block_walkthrough.py 一、一句话讲透：Transformer 到底是什么？ 很多资料一上来就拆 Q/K/V、RoPE、SwiGLU、GQA，读者看完零件依然不知道整台机器长什么样、数据到底怎么流过去。 抛开所有术语，现代大模型里的 Transformer 整机极其简单，一共只有 3 个部分： 入口（Embedding 查表）：把输入的一串词编号，查表变成一个二维浮点数数组 X（形状 [N, d]：N 个词，每个词 d 个..."/><meta name="generator" content="Quartz"/><link href="../index-4c87aad0.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../component-0456bfea.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-48526fdc.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-3607c4e2.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../static/", location.href).href</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" data-persist="true"/><script>
+              (function(){
+                function ensureBox(){
+                  var b = document.getElementById('kb-lightbox');
+                  if (!b) {
+                    b = document.createElement('div');
+                    b.id = 'kb-lightbox';
+                    b.innerHTML = '<img alt="preview" />';
+                    b.addEventListener('click', function(){ b.classList.remove('open'); });
+                    document.body.appendChild(b);
+                  }
+                  return b;
+                }
+                document.addEventListener('click', function(e){
+                  var t = e.target;
+                  if (t && t.tagName === 'IMG' && t.closest('article')) {
+                    var b = ensureBox();
+                    b.querySelector('img').src = t.src;
+                    b.classList.add('open');
+                  }
+                });
+                document.addEventListener('keydown', function(e){
+                  if (e.key === 'Escape') {
+                    var b = document.getElementById('kb-lightbox');
+                    if (b) b.classList.remove('open');
+                  }
+                });
+
+                // 确定性短哈希（将含中文路径稳定映射为纯 ASCII 计数键）
+                function pageKey(pathname){
+                  var s = decodeURIComponent(pathname || '/');
+                  while (s.length > 1 && s.charAt(s.length - 1) === '/') {
+                    s = s.slice(0, -1);
+                  }
+                  var h = 2166136261;
+                  for (var i = 0; i < s.length; i++) {
+                    h ^= s.charCodeAt(i);
+                    h = Math.imul(h, 16777619);
+                  }
+                  return 'like-' + ((h >>> 0).toString(16));
+                }
+
+                function mountEngageBar(){
+                  var slug = document.body && document.body.dataset ? document.body.dataset.slug : '';
+                  if (!slug || slug === '404' || slug.indexOf('.canvas') !== -1) return;
+                  var article = document.querySelector('article.popover-hint') || document.querySelector('article');
+                  if (!article) return;
+
+                  var old = document.getElementById('kb-engage-bar');
+                  if (old) old.remove();
+
+                  var key = pageKey(window.location.pathname);
+                  var likedStorageKey = 'kb_liked_' + key;
+                  var isLiked = false;
+                  try { isLiked = localStorage.getItem(likedStorageKey) === '1'; } catch(_){}
+
+                  var bar = document.createElement('section');
+                  bar.id = 'kb-engage-bar';
+                  bar.className = 'kb-engage-bar';
+                  bar.innerHTML =
+                    '<div class="kb-engage-top">' +
+                      '<div class="kb-stats">' +
+                        '<span>本页阅读 <strong id="kb-page-pv">--</strong></span>' +
+                        '<span class="kb-sep">·</span>' +
+                        '<span>全站访问 <strong id="kb-site-pv">--</strong></span>' +
+                      '</div>' +
+                      '<div class="kb-actions">' +
+                        '<button type="button" class="kb-like-btn' + (isLiked ? ' liked' : '') + '" id="kb-like-btn" aria-label="给本篇点赞">' +
+                          '<span class="kb-like-icon">' + (isLiked ? '♥' : '♡') + '</span>' +
+                          '<span class="kb-like-label">' + (isLiked ? '已赞' : '有帮助') + '</span>' +
+                          '<span class="kb-like-count" id="kb-like-count">--</span>' +
+                        '</button>' +
+                        '<button type="button" class="kb-share-btn" id="kb-share-btn" aria-label="复制当前页链接" title="复制本页链接分享给好友">分享本页</button>' +
+                        '<span class="kb-contact">联系作者 <button type="button" class="kb-copy-email" id="kb-copy-email" title="点击复制邮箱">blacklemi@163.com</button></span>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="kb-license-note">' +
+                      '© 2026 <strong>blacklemi</strong> · 本文与配套代码采用 ' +
+                      '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> ' +
+                      '协议许可（须保留作者署名与出处 · 禁止商业使用 · 相同方式共享）' +
+                    '</div>';
+
+                  // 0. 预计阅读时长（挂载在主标题下方）
+                  var oldMeta = document.getElementById('kb-read-meta');
+                  if (oldMeta) oldMeta.remove();
+                  var h1 = document.querySelector('h1.article-title');
+                  if (h1) {
+                    var txt = (article.innerText || '').trim();
+                    var cjk = (txt.match(/[\u4e00-\u9fff]/g) || []).length;
+                    var en = (txt.replace(/[\u4e00-\u9fff]/g, ' ').trim().split(/\s+/).filter(Boolean)).length;
+                    var totalWords = cjk + en;
+                    if (totalWords >= 120) {
+                      var mins = Math.max(1, Math.round(totalWords / 360));
+                      var meta = document.createElement('div');
+                      meta.id = 'kb-read-meta';
+                      meta.className = 'kb-read-meta';
+                      meta.innerHTML = '<span>约 ' + mins + ' 分钟阅读</span><span class="kb-dot">·</span><span>' + totalWords.toLocaleString() + ' 字</span>';
+                      h1.insertAdjacentElement('afterend', meta);
+                    }
+                  }
+
+                  // 0.5 顺序导读：← 上一篇 / 下一篇 →
+                  var oldPager = document.getElementById('kb-pager');
+                  if (oldPager) oldPager.remove();
+                  var ORDER = [
+                    ['00_ai发展简史与技术版图', 'AI 发展简史与全景技术版图'],
+                    ['index', '现代 AI 与大模型全景鸟瞰'],
+                    ['01_数学与学习本质/00_程序员的5个ai数学积木', '00 · 程序员的 5 个 AI 数学积木'],
+                    ['01_数学与学习本质/01_分词与向量空间', '01 · 分词与向量空间'],
+                    ['01_数学与学习本质/02_损失函数、反向传播与梯度下降', '02 · 损失函数、反向传播与梯度下降'],
+                    ['02_现代llm核心架构/00_transformer整机全貌', '00 · Transformer 整机全貌'],
+                    ['02_现代llm核心架构/01_self-attention全解', '01 · Self-Attention 全解'],
+                    ['02_现代llm核心架构/02_位置编码与rope', '02 · 位置编码与 RoPE'],
+                    ['02_现代llm核心架构/03_pre-ln、rmsnorm与swiglu', '03 · Pre-LN、RMSNorm 与 SwiGLU'],
+                    ['02_现代llm核心架构/04_kv_cache、gqa、mla与moe', '04 · KV Cache、GQA、MLA 与 MoE'],
+                    ['03_训练、对齐与推理觉醒/01_预训练动力学与随机性', '01 · 预训练动力学与随机性'],
+                    ['03_训练、对齐与推理觉醒/02_后训练对齐_sft与dpo', '02 · 后训练对齐（SFT 与 DPO）'],
+                    ['03_训练、对齐与推理觉醒/03_推理模型范式_rlvr与grpo', '03 · 推理模型范式（RLVR 与 GRPO）'],
+                    ['04_gpu系统与算子工程/01_模型算子、算子融合与显存墙', '01 · 模型算子、算子融合与显存墙'],
+                    ['04_gpu系统与算子工程/02_推理引擎_pagedattention与量化', '02 · 推理引擎、PagedAttention 与量化'],
+                    ['05_多模态与agent系统/01_多模态与diffusion直觉', '01 · 多模态与 Diffusion 直觉'],
+                    ['05_多模态与agent系统/02_rag、工具调用与agent闭环', '02 · RAG、工具调用与 Agent 闭环'],
+                    ['06_广义ai与前沿扩展/01_传统机器学习与专用视觉_xgboost与cnn', '01 · 传统机器学习与专用视觉'],
+                    ['06_广义ai与前沿扩展/02_深度强化学习与博弈搜索_从alphago到决策智能', '02 · 深度强化学习与博弈搜索'],
+                    ['06_广义ai与前沿扩展/03_科学智能_ai_for_science', '03 · 科学智能（AI for Science）'],
+                    ['06_广义ai与前沿扩展/04_具身智能与世界模型_vla与物理因果', '04 · 具身智能与世界模型'],
+                    ['00_配套代码与本地运行指南', '配套 Python 验证代码与本地运行指南']
+                  ];
+                  var normSlug = slug === '00_全景导航' ? 'index' : slug;
+                  var curIdx = -1;
+                  for (var oi = 0; oi < ORDER.length; oi++) {
+                    if (ORDER[oi][0] === normSlug) { curIdx = oi; break; }
+                  }
+                  var insertAnchor = article;
+                  if (curIdx !== -1) {
+                    var basePrefix = window.location.pathname.indexOf('/ai-kb') === 0 ? '/ai-kb/' : '/';
+                    var prevItem = curIdx > 0 ? ORDER[curIdx - 1] : null;
+                    var nextItem = curIdx < ORDER.length - 1 ? ORDER[curIdx + 1] : null;
+                    var pager = document.createElement('nav');
+                    pager.id = 'kb-pager';
+                    pager.className = 'kb-pager';
+                    pager.setAttribute('aria-label', '章节导读');
+                    var prevHtml = prevItem
+                      ? '<a class="kb-pager-card prev" href="' + basePrefix + (prevItem[0] === 'index' ? '' : prevItem[0]) + '">' +
+                          '<span class="kb-pager-label">← 上一篇</span>' +
+                          '<span class="kb-pager-title">' + prevItem[1] + '</span>' +
+                        '</a>'
+                      : '<div class="kb-pager-card empty"></div>';
+                    var nextHtml = nextItem
+                      ? '<a class="kb-pager-card next" href="' + basePrefix + (nextItem[0] === 'index' ? '' : nextItem[0]) + '">' +
+                          '<span class="kb-pager-label">下一篇 →</span>' +
+                          '<span class="kb-pager-title">' + nextItem[1] + '</span>' +
+                        '</a>'
+                      : '<div class="kb-pager-card empty"></div>';
+                    pager.innerHTML = prevHtml + nextHtml;
+                    article.insertAdjacentElement('afterend', pager);
+                    insertAnchor = pager;
+                  }
+
+                  insertAnchor.insertAdjacentElement('afterend', bar);
+
+                  // 邮箱一键复制 + 轻提示 Toast
+                  function showToast(msg){
+                    var toast = document.getElementById('kb-toast');
+                    if (!toast) {
+                      toast = document.createElement('div');
+                      toast.id = 'kb-toast';
+                      document.body.appendChild(toast);
+                    }
+                    toast.textContent = msg;
+                    toast.classList.add('show');
+                    clearTimeout(window.__kbToastTimer);
+                    window.__kbToastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
+                  }
+                  var emailBtn = document.getElementById('kb-copy-email');
+                  if (emailBtn) {
+                    emailBtn.addEventListener('click', function(){
+                      var email = 'blacklemi@163.com';
+                      if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(email).then(function(){
+                          showToast('已复制邮箱：' + email);
+                        }).catch(function(){ showToast('邮箱：' + email); });
+                      } else {
+                        showToast('邮箱：' + email);
+                      }
+                    });
+                  }
+                  var shareBtn = document.getElementById('kb-share-btn');
+                  if (shareBtn) {
+                    shareBtn.addEventListener('click', function(){
+                      var shareUrl = window.location.origin + window.location.pathname;
+                      if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(shareUrl).then(function(){
+                          showToast('已复制本页链接，可直接转发分享');
+                        }).catch(function(){ showToast('链接：' + shareUrl); });
+                      } else {
+                        showToast('链接：' + shareUrl);
+                      }
+                    });
+                  }
+
+                  // 1. Vercount 统计本页阅读量与全站访问量
+                  var cleanUrl = window.location.origin + window.location.pathname;
+                  fetch('https://events.vercount.one/api/v2/log', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: cleanUrl })
+                  })
+                    .then(function(r){ return r.ok ? r.json() : null; })
+                    .then(function(res){
+                      if (!res || !res.data) return;
+                      var pvEl = document.getElementById('kb-page-pv');
+                      var svEl = document.getElementById('kb-site-pv');
+                      if (pvEl && typeof res.data.page_pv === 'number') pvEl.textContent = String(res.data.page_pv);
+                      if (svEl && typeof res.data.site_pv === 'number') svEl.textContent = String(res.data.site_pv);
+                    })
+                    .catch(function(){});
+
+                  // 2. Abacus 读取当前页真实点赞数
+                  var countEl = document.getElementById('kb-like-count');
+                  var btnEl = document.getElementById('kb-like-btn');
+                  fetch('https://abacus.jasoncameron.dev/get/blacklemi3-ai-kb/' + key)
+                    .then(function(r){ return r.ok ? r.json() : { value: 0 }; })
+                    .then(function(d){
+                      if (countEl) countEl.textContent = String(typeof d.value === 'number' ? d.value : 0);
+                    })
+                    .catch(function(){ if (countEl) countEl.textContent = '0'; });
+
+                  // 3. 点击点赞（免登录 + 防同一浏览器重复刷点）
+                  if (btnEl) {
+                    btnEl.addEventListener('click', function(){
+                      if (btnEl.classList.contains('liked')) return;
+                      btnEl.classList.add('liked');
+                      btnEl.querySelector('.kb-like-icon').textContent = '♥';
+                      btnEl.querySelector('.kb-like-label').textContent = '已赞';
+                      var cur = parseInt((countEl && countEl.textContent) || '0', 10);
+                      if (countEl && !isNaN(cur)) countEl.textContent = String(cur + 1);
+                      try { localStorage.setItem(likedStorageKey, '1'); } catch(_){}
+
+                      fetch('https://abacus.jasoncameron.dev/hit/blacklemi3-ai-kb/' + key)
+                        .then(function(r){ return r.ok ? r.json() : null; })
+                        .then(function(d){
+                          if (d && typeof d.value === 'number' && countEl) countEl.textContent = String(d.value);
+                        })
+                        .catch(function(){});
+                    });
+                  }
+                }
+
+                // 顶部 1.5px 极细阅读进度条 + 右下角回到顶部按钮
+                function updateProgress(){
+                  var bar = document.getElementById('kb-read-progress');
+                  if (!bar) {
+                    bar = document.createElement('div');
+                    bar.id = 'kb-read-progress';
+                    document.body.appendChild(bar);
+                  }
+                  var topBtn = document.getElementById('kb-back-top');
+                  if (!topBtn) {
+                    topBtn = document.createElement('button');
+                    topBtn.id = 'kb-back-top';
+                    topBtn.type = 'button';
+                    topBtn.setAttribute('aria-label', '回到顶部');
+                    topBtn.title = '回到顶部';
+                    topBtn.textContent = '↑';
+                    topBtn.addEventListener('click', function(){
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    });
+                    document.body.appendChild(topBtn);
+                  }
+                  var doc = document.documentElement;
+                  var total = doc.scrollHeight - doc.clientHeight;
+                  var pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+                  bar.style.width = pct.toFixed(1) + '%';
+                  if (window.scrollY > 420) {
+                    topBtn.classList.add('show');
+                  } else {
+                    topBtn.classList.remove('show');
+                  }
+                }
+                window.addEventListener('scroll', updateProgress, { passive: true });
+                document.addEventListener('nav', function(){ setTimeout(updateProgress, 50); });
+
+                document.addEventListener('nav', mountEngageBar);
+                if (document.readyState === 'loading') {
+                  document.addEventListener('DOMContentLoaded', mountEngageBar);
+                } else {
+                  mountEngageBar();
+                }
+              })();
+            </script></head><body data-slug="02_现代llm核心架构/00_transformer整机全貌" data-basepath="/ai-kb"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="..">现代 AI 全景知识库</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="搜索" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>搜索</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="搜索内容..." placeholder="搜索内容..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="暗色模式" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="暗色模式"><title>暗色模式</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="亮色模式"><title>亮色模式</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="阅读模式" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="阅读模式"><title>阅读模式</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="collapse" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-6" aria-label="目录导航"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>目录导航</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-6" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../02_现代llm核心架构/">02_现代LLM核心架构</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>00 · Transformer 整机全貌</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">00 · Transformer 整机全貌</h1></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-blockquote"><blockquote>
+<p>上级目录：<a href="../00_全景导航" class="internal internal-link" data-slug="00_全景导航">00_全景导航</a> ｜ 前置基础：<a href="../01_数学与学习本质/01_分词与向量空间" class="internal internal-link" data-slug="01_数学与学习本质/01_分词与向量空间">01_分词与向量空间</a>、<a href="../01_数学与学习本质/02_损失函数、反向传播与梯度下降" class="internal internal-link" data-slug="01_数学与学习本质/02_损失函数、反向传播与梯度下降">02_损失函数、反向传播与梯度下降</a> ｜ 验证脚本：<a href="https://github.com/blacklemi3/ai-kb-demos/blob/main/demos/00_transformer_block_walkthrough.py" class="external external-link"><code>demos/00_transformer_block_walkthrough.py</code><svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></p>
+</blockquote></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="一一句话讲透transformer-到底是什么" data-heading="一、一句话讲透：Transformer 到底是什么？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>一、一句话讲透：Transformer 到底是什么？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#一一句话讲透transformer-到底是什么" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>很多资料一上来就拆 Q/K/V、RoPE、SwiGLU、GQA，读者看完零件依然不知道<strong>整台机器长什么样、数据到底怎么流过去</strong>。</p></div>
+<div class="el-p"><p>抛开所有术语，<strong>现代大模型里的 Transformer 整机极其简单，一共只有 3 个部分</strong>：</p></div>
+<div class="el-ol"><ol>
+<li><strong>入口（Embedding 查表）</strong>：把输入的一串词编号，查表变成一个二维浮点数数组 <code>X</code>（形状 <code>[N, d]</code>：<code>N</code> 个词，每个词 <code>d</code> 个数字）；</li>
+<li><strong>机身（<code>L</code> 个完全相同的 Transformer Block 串联）</strong>：把这块 <code>[N, d]</code> 的数组，依次穿过 32 层（8B 模型）或 80 层（70B 模型）结构一模一样的积木块；<strong>每过一层，数组形状 <code>[N, d]</code> 纹丝不动，但每个词里的数字会越来越懂上下文</strong>；</li>
+<li><strong>出口（LM Head 投影）</strong>：走出最后一层后，把最后一个词的 <code>d</code> 维数组乘一张投影表，变成长度等于词表大小 <code>V</code>（例如 128,256）的打分表，做一次 Softmax，挑出概率最高的下一个词。</li>
+</ol></div>
+<div class="el-div"><div class="callout tip" data-callout="tip"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">直观类比：32 层串联的「编辑部流水线」</div></div><div class="callout-content">
+<p>想象一句话里的 4 个词是 4 名编辑，每人手里各拿一张写满信息的草稿纸（<code>d</code> 维向量）。整台 Transformer 就像一栋 32 层的写字楼，每一层只固定做两件事：</p>
+<ol>
+<li><strong>先开一次短会（Attention）</strong>：每位编辑只能抬头看前面同事的草稿，把相关线索抄到自己纸上（<strong>词与词横向交流</strong>）；</li>
+<li><strong>再回工位独立思考（FFN）</strong>：每位编辑低头结合自己大脑里的长期知识库，消化整理刚抄来的线索，把结论补充写回草稿纸（<strong>单个词纵向加工</strong>）。</li>
+</ol>
+<p>两人份的草稿纸从来不撕掉重写，而是在原稿上不断<strong>追加批注（残差相加）</strong>。从 1 楼走到 32 楼，最后那名编辑的纸上已经汇集了整句话的全部语境与知识，只要往出口一交，就能猜出下一句话的第一个字。</p>
+</div></div></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="../assets/00_transformer_architecture.png" alt><img src="../assets/00_transformer_architecture.png" alt/></span></p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="二2017-原版-transformer-vs-今天的大模型为什么只留了右半边" data-heading="二、2017 原版 Transformer vs 今天的大模型：为什么只留了“右半边”？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>二、2017 原版 Transformer vs 今天的大模型：为什么只留了“右半边”？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#二2017-原版-transformer-vs-今天的大模型为什么只留了右半边" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>如果你翻过 2017 年 Google 的经典论文 <em>《Attention Is All You Need》</em>，会看到一张左右对称的<strong>双塔结构图</strong>——左边是 <strong>Encoder（编码器）</strong>，右边是 <strong>Decoder（解码器）</strong>。但今天几乎所有主流大模型（GPT-4/5、Claude、Gemini、Llama、Qwen、DeepSeek）都变成了<strong>单塔结构</strong>。它们之间到底发生了什么变化？</p></div>
+<div class="el-h3"><h3 id="1-2017-原版为什么需要双塔" data-heading="1. 2017 原版为什么需要双塔？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>1. 2017 原版为什么需要双塔？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#1-2017-原版为什么需要双塔" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>因为 2017 年的 Transformer 是专门为<strong>机器翻译（如英译德）</strong>造的：</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>左塔 Encoder（6 层）</strong>：先把整句英文一口气读完，允许句子里每个词<strong>双向互看</strong>（既看前面也看后面），把整句英文压缩成一组深度语义表示；</li>
+<li><span class="list-bullet"></span><strong>右塔 Decoder（6 层）</strong>：逐个蹦出德文译词。每生成一个新词时，它除了看自己已经生成的德文上文（<strong>因果 Self-Attention</strong>），还必须通过中间多出来的一层 <strong>Cross-Attention（交叉注意力）</strong>，回头去查左塔的英文原文。</li>
+</ul></div>
+<div class="el-h3"><h3 id="2-2018-之后的三条分叉与最终收敛" data-heading="2. 2018 之后的三条分叉与最终收敛"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>2. 2018 之后的三条分叉与最终收敛<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#2-2018-之后的三条分叉与最终收敛" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>论文发表后，工业界把这两座塔拆开各自实验，走出了三条路线：</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>架构路线</th><th>保留了哪部分</th><th>代表模型</th><th>擅长与结局</th></tr></thead><tbody><tr><td><strong>Encoder-only</strong>（只留左塔）</td><td>双向 Self-Attention</td><td>BERT、RoBERTa、BGE</td><td>擅长文本分类、信息抽取、向量检索（至今仍是 Embedding 主力），但<strong>不会自然生成文本</strong></td></tr><tr><td><strong>Encoder-Decoder</strong>（双塔保留）</td><td>双向 + 因果 + Cross-Attention</td><td>T5、BART、Whisper</td><td>适合明确“输入→输出”映射（如语音转文字、专用翻译），但两套塔参数翻倍、工程调度重</td></tr><tr><td><strong>Decoder-only</strong>（只留右塔）</td><td>只留因果 Self-Attention（砍掉 Cross-Attention）</td><td>GPT 系列、Llama、Qwen、DeepSeek</td><td><strong>最终统一大模型</strong>：把翻译、问答、写代码、推理全部写成“接着上文往下续写”</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="3-现代-decoder-only-把原版右塔的-6-个零件全换代了" data-heading="3. 现代 Decoder-only 把原版右塔的 6 个零件全换代了"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>3. 现代 Decoder-only 把原版右塔的 6 个零件全换代了<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#3-现代-decoder-only-把原版右塔的-6-个零件全换代了" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>虽然骨架沿用了 2017 年右塔的思路，但今天你用到的现代 LLM，早已把内部几乎所有零件升级成了规模化验证后的“幸存者版本”：</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>位置信息：正弦绝对相加 → <strong>RoPE 旋转位置编码</strong>（见 <a href="../02_现代llm核心架构/02_位置编码与rope" class="internal internal-link" data-slug="02_现代llm核心架构/02_位置编码与rope">02_位置编码与RoPE</a>）</li>
+<li><span class="list-bullet"></span>归一化方案：Post-LN + LayerNorm → <strong>Pre-LN + RMSNorm</strong>（见 <a href="../02_现代llm核心架构/03_pre-ln、rmsnorm与swiglu" class="internal internal-link" data-slug="02_现代llm核心架构/03_pre-ln、rmsnorm与swiglu">03_Pre-LN、RMSNorm与SwiGLU</a>）</li>
+<li><span class="list-bullet"></span>前馈网络：ReLU 两矩阵（<code>4d</code>）→ <strong>SwiGLU 三矩阵（<code>2.67d</code>）或 MoE 混合专家</strong>（见 <a href="../02_现代llm核心架构/03_pre-ln、rmsnorm与swiglu" class="internal internal-link" data-slug="02_现代llm核心架构/03_pre-ln、rmsnorm与swiglu">03_Pre-LN、RMSNorm与SwiGLU</a>、<a href="../02_现代llm核心架构/04_kv_cache、gqa、mla与moe" class="internal internal-link" data-slug="02_现代llm核心架构/04_kv_cache、gqa、mla与moe">04_KV_Cache、GQA、MLA与MoE</a>）</li>
+<li><span class="list-bullet"></span>注意力显存：标准 MHA → <strong>GQA / DeepSeek MLA</strong>（见 <a href="../02_现代llm核心架构/04_kv_cache、gqa、mla与moe" class="internal internal-link" data-slug="02_现代llm核心架构/04_kv_cache、gqa、mla与moe">04_KV_Cache、GQA、MLA与MoE</a>）</li>
+<li><span class="list-bullet"></span>堆叠深度：6 层 → <strong>32 ~ 128 层</strong></li>
+</ul></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="三端到端数据流一句话怎么穿过整台-transformer" data-heading="三、端到端数据流：一句话怎么穿过整台 Transformer？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>三、端到端数据流：一句话怎么穿过整台 Transformer？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#三端到端数据流一句话怎么穿过整台-transformer" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>写程序时，理解任何架构最快的方法是<strong>紧盯数组形状（Shape）</strong>。下面追踪一句 4 个词的输入 <strong><code>[&quot;中国&quot;, &quot;的&quot;, &quot;首都&quot;, &quot;是&quot;]</code></strong>（<code>N = 4</code>），看它如何穿过一台迷你现代 Transformer（<code>d = 8</code>，<code>L = 2</code> 层，词表大小 <code>V = 8</code>；真实 8B 模型只是把 <code>d</code> 放大到 <code>4096</code>、<code>L</code> 放大到 <code>32</code>、<code>V</code> 放大到 <code>128,256</code>，代码结构一字不差）：</p></div>
+<div class="el-pre"><div class="mermaid-diagram"><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><div class="mermaid" data-clipboard="&quot;flowchart TD\n    S0[\&quot;输入文本：中国 / 的 / 首都 / 是&lt;br/>分词 -> Token IDs: [0, 1, 2, 3]  shape=(4,)\&quot;]\n    --> S1[\&quot;1. Embedding 查表&lt;br/>每个 ID 换一行 8 维向量 -> X  shape=(4, 8)\&quot;]\n    --> S2[\&quot;2. 进入 Transformer Block 第 0 层&lt;br/>先 Attention 横向交流，再 FFN 纵向加工 -> shape=(4, 8)\&quot;]\n    --> S3[\&quot;3. 进入 Transformer Block 第 1 层&lt;br/>结构完全相同，权重独立 -> shape=(4, 8)\&quot;]\n    --> S4[\&quot;4. Final RMSNorm + LM Head 线性投影&lt;br/>把 8 维映射回词表大小 V=8 -> Logits  shape=(4, 8)\&quot;]\n    --> S5[\&quot;5. 只取最后一行 logits[-1] 做 Softmax&lt;br/>得到下一词概率分布 -> 采样出新词\&quot;]\n    --> S6[\&quot;6. 自回归循环：把新词拼回输入末尾&lt;br/>变成 5 个词 shape=(5,)，重新走一遍\&quot;]&quot;">flowchart TD
+    S0[&quot;输入文本：中国 / 的 / 首都 / 是&lt;br/>分词 -> Token IDs: [0, 1, 2, 3]  shape=(4,)&quot;]
+    --> S1[&quot;1. Embedding 查表&lt;br/>每个 ID 换一行 8 维向量 -> X  shape=(4, 8)&quot;]
+    --> S2[&quot;2. 进入 Transformer Block 第 0 层&lt;br/>先 Attention 横向交流，再 FFN 纵向加工 -> shape=(4, 8)&quot;]
+    --> S3[&quot;3. 进入 Transformer Block 第 1 层&lt;br/>结构完全相同，权重独立 -> shape=(4, 8)&quot;]
+    --> S4[&quot;4. Final RMSNorm + LM Head 线性投影&lt;br/>把 8 维映射回词表大小 V=8 -> Logits  shape=(4, 8)&quot;]
+    --> S5[&quot;5. 只取最后一行 logits[-1] 做 Softmax&lt;br/>得到下一词概率分布 -> 采样出新词&quot;]
+    --> S6[&quot;6. 自回归循环：把新词拼回输入末尾&lt;br/>变成 5 个词 shape=(5,)，重新走一遍&quot;]</div><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></div></div>
+<div class="el-h3"><h3 id="整台现代-llm-核心前向代码不到-25-行" data-heading="整台现代 LLM 核心前向代码（不到 25 行）"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>整台现代 LLM 核心前向代码（不到 25 行）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#整台现代-llm-核心前向代码不到-25-行" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>抛开分布式和显存优化，一台标准 Llama / Qwen 风格大模型的完整前向推理逻辑，就是下面这 25 行极简代码：</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="python" data-theme="github-light github-dark"><code data-language="python" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function"> forward_llm</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(token_ids, model):</span></span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">    # 1. 入口查表：[N] -> [N, d]</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    x </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> model.embed[token_ids]</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">    # 2. 机身主循环：穿过 L 个结构完全相同的 Transformer Block</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">    for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> layer </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">in</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> model.layers:</span></span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">        # 子层 A：Pre-LN -> 因果注意力（词间横向通信）-> 残差叠加</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        h1 </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="function"> rms_norm(x, layer.norm1)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        x </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> x </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">+</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="function"> causal_attention_with_rope(h1, layer)</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">        # 子层 B：Pre-LN -> SwiGLU FFN（词内纵向思考）-> 残差叠加</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        h2 </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="function"> rms_norm(x, layer.norm2)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        x </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> x </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">+</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="function"> swiglu_ffn(h2, layer)</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">    # 3. 出口：最后做一次归一化，再投影回词表维度 [N, V]</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    x </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="function"> rms_norm(x, model.final_norm)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    logits </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> x </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">@</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> model.lm_head</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">    # 4. 预测下一个词：只需要最后那个位置的输出分数</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    next_token_probs </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="function"> softmax(logits[</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">-</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">])</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> next_token_probs</span></span></code></pre></figure></div>
+<div class="el-div"><div class="callout info is-collapsible is-collapsed" data-callout="info" data-callout-fold><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">展开查看：严谨数学表达式（单层 Pre-LN Transformer Block）</div><div class="fold-callout-icon callout-fold is-collapsed"></div></div><div class="callout-content">
+<p>设第 <span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">ℓ</span></span></span></span></span> 层输入隐状态矩阵为 <span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9271em;vertical-align:-0.0391em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mtight">ℓ</span><span class="mclose mtight">)</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span></span></span>，单层现代 Pre-LN Transformer Block 的前向变换严格定义为两步残差更新：</p>
+<div class="math math-block is-loaded"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.938em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mtight">ℓ</span><span class="mclose mtight">)</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0213em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mtight">ℓ</span><span class="mclose mtight">)</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.8em;vertical-align:-0.65em;"></span><span class="mop"><span class="mop"><span class="mord mathrm">MultiHeadAttn</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">causal, RoPE</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size2">(</span></span><span class="mop"><span class="mord mathrm">RMSNorm</span></span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size2">(</span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mtight">ℓ</span><span class="mclose mtight">)</span></span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size2">)</span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size2">)</span></span></span></span></span></span></span></div>
+<div class="math math-block is-loaded"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.938em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mtight">ℓ</span><span class="mbin mtight">+</span><span class="mord mtight">1</span><span class="mclose mtight">)</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0213em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mtight">ℓ</span><span class="mclose mtight">)</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.8em;vertical-align:-0.65em;"></span><span class="mop"><span class="mord mathrm">SwiGLU</span></span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size2">(</span></span><span class="mop"><span class="mord mathrm">RMSNorm</span></span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size2">(</span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mtight">ℓ</span><span class="mclose mtight">)</span></span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size2">)</span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size2">)</span></span></span></span></span></span></span></div>
+<p>经过全部 <span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span></span> 层后，输出词表对数几率（Logits）为：</p>
+<div class="math math-block is-loaded"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.8em;vertical-align:-0.65em;"></span><span class="mop"><span class="mord mathrm">RMSNorm</span></span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size2">(</span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mathnormal mtight">L</span><span class="mclose mtight">)</span></span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size2">)</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">lm</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1413em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight" style="margin-right:0.2222em;">V</span></span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span><span class="mrel mtight">:</span><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mop"><span class="mord mathrm">softmax</span></span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span><span class="mpunct mtight">,</span><span class="mrel mtight">:</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;">)</span></span></span></span></span></span></div>
+<p>其中 <span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.888em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mtight">0</span><span class="mclose mtight">)</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mopen">[</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span><span class="mrel mtight">:</span><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span></span></span> 为词嵌入查表结果。</p>
+</div></div></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="四解剖单个-transformer-block为什么必须是attention--ffn--残差铁三角" data-heading="四、解剖单个 Transformer Block：为什么必须是「Attention + FFN + 残差」铁三角？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>四、解剖单个 Transformer Block：为什么必须是「Attention + FFN + 残差」铁三角？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#四解剖单个-transformer-block为什么必须是attention--ffn--残差铁三角" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>每一层 Transformer Block 里，这三个设计缺一不可，它们有极其清晰的分工：</p></div>
+<div class="el-h3"><h3 id="1-attention-管横向通信token-mixingffn-管纵向加工channel-mixing" data-heading="1. Attention 管「横向通信」（Token Mixing），FFN 管「纵向加工」（Channel Mixing）"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>1. Attention 管「横向通信」（Token Mixing），FFN 管「纵向加工」（Channel Mixing）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#1-attention-管横向通信token-mixingffn-管纵向加工channel-mixing" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>把形状 <code>[N, d]</code> 想象成一张 <code>N</code> 行、<code>d</code> 列的表格：</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Attention 是在“行与行之间”混合信息</strong>：它让第 4 行的 <code>&quot;是&quot;</code> 去读取第 1 行 <code>&quot;中国&quot;</code> 和第 3 行 <code>&quot;首都&quot;</code> 的特征，把上下文汇集过来；</li>
+<li><span class="list-bullet"></span><strong>FFN 是在“每一行内部”独立计算</strong>：进入 FFN 后，第 1 行完全看不到第 2、3、4 行，每个词独立把自己的 <code>d</code> 维向量放大到 <code>2.67d</code> 再压回 <code>d</code> 维。大量可解释性研究表明，<strong>大模型学到的事实性知识（比如“中国 + 首都 → 北京”），绝大部分就储存在 FFN 的庞大权重矩阵里</strong>。</li>
+</ul></div>
+<div class="el-p"><p>只留 Attention 没有 FFN，模型像只会转发消息的路由器，缺少非线性加工和知识容量；只留 FFN 没有 Attention，每个词各自闭门造车，永远不知道前后文说了什么。两者交替堆叠 32~80 层，才能既懂语境、又有记忆。</p></div>
+<div class="el-h3"><h3 id="2-残差流x--x--才是真正的高速公路" data-heading="2. 残差流（x = x + ...）才是真正的“高速公路”"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>2. 残差流（<code>x = x + ...</code>）才是真正的“高速公路”<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#2-残差流x--x--才是真正的高速公路" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>注意代码里写的是 <code>x = x + sublayer(...)</code>，而不是 <code>x = sublayer(...)</code>。这根一直贯穿全网的 <code>x</code> 被称为<strong>残差流（Residual Stream）</strong>：</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>前向时</strong>：每一层不需要从零重新生成整个词的含义，只需要算出一个“修正增量 <span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span></span></span></span></span>”叠加进去；</li>
+<li><span class="list-bullet"></span><strong>反向传播时</strong>：求导公式 <code>d(x + f(x))/dx = 1 + f'(x)</code> 里多了一个常数 <code>1</code>，让训练信号可以沿着主干道无损直通第 1 层，几十上百层网络才不会梯度消失。</li>
+</ul></div>
+<div class="el-h3"><h3 id="3-真实-8b-大模型的参数到底花在了哪运行脚本实算账单" data-heading="3. 真实 8B 大模型的参数到底花在了哪？（运行脚本实算账单）"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>3. 真实 8B 大模型的参数到底花在了哪？（运行脚本实算账单）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#3-真实-8b-大模型的参数到底花在了哪运行脚本实算账单" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>很多人直觉以为 Attention 是 Transformer 最重的部分，其实恰好相反。拿 <strong>Llama-3 8B</strong> 的标准规格（<code>V=128,256</code>, <code>d=4096</code>, <code>L=32</code>, GQA <code>32/8</code>, <code>d_ff=14,336</code>）实算一遍：</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>组件</th><th style="text-align:right;">参数量</th><th style="text-align:right;">占比</th><th>一句话作用</th></tr></thead><tbody><tr><td><strong>32 层 FFN（SwiGLU）</strong></td><td style="text-align:right;"><strong>5.637 B</strong></td><td style="text-align:right;"><strong>70.2%</strong></td><td>模型的“长期记忆仓库”与非线性加工主力</td></tr><tr><td><strong>32 层 Attention（GQA 32/8）</strong></td><td style="text-align:right;">1.342 B</td><td style="text-align:right;">16.7%</td><td>负责词与词之间动态抓取上下文线索</td></tr><tr><td><strong>Embedding 词表查表</strong></td><td style="text-align:right;">0.525 B</td><td style="text-align:right;">6.5%</td><td>把 12.8 万个词编号翻译成 4096 维向量</td></tr><tr><td><strong>LM Head 输出分类头</strong></td><td style="text-align:right;">0.525 B</td><td style="text-align:right;">6.5%</td><td>把最终向量翻译回 12.8 万个词的概率分数</td></tr><tr><td><strong>所有 RMSNorm 缩放参数</strong></td><td style="text-align:right;">0.0003 B</td><td style="text-align:right;">&lt;0.01%</td><td>极便宜的数值稳压器</td></tr><tr><td><strong>总计</strong></td><td style="text-align:right;"><strong>8.030 B</strong></td><td style="text-align:right;"><strong>100.0%</strong></td><td>—</td></tr></tbody></table></div></div>
+<div class="el-p"><p>看到这张表，你就立刻明白后面两件事为什么必然发生：</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>为什么改进 FFN（换成 SwiGLU 或 MoE 稀疏专家）性价比最高？因为它独占了 <strong>70%</strong> 的参数！</li>
+<li><span class="list-bullet"></span>为什么长文本推理慢，瓶颈却往往在 Attention？因为 Attention 虽然参数只占 16.7%，但它要缓存并反复搬运随长度线性膨胀的 <strong>KV Cache</strong>。</li>
+</ul></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="五初学者最容易混淆的-4-个核心问题" data-heading="五、初学者最容易混淆的 4 个核心问题"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>五、初学者最容易混淆的 4 个核心问题<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#五初学者最容易混淆的-4-个核心问题" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ol"><ol>
+<li><strong>Q：32 层 Transformer Block 结构完全相同，它们共用同一套权重吗？</strong><br/>
+<strong>不共用。</strong> 就像代码里 32 个相同类实例化的独立对象，每一层拥有自己完全独立的 <code>Wq/Wk/Wv/Wo</code> 和 <code>W_gate/W_up/W_down</code> 参数。通常浅层偏向处理词法、局部搭配，中层处理句法与指代，深层偏向抽象语义与推理决策。</li>
+<li><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><strong>Q：推理时 <code>LM Head</code> 输出了 <code>[N, V]</code>，给每个词都算了预测，为什么只用最后一行 <code>logits[-1]</code>？</strong>
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>训练时全都要用</strong>：输入 <code>[&quot;中国&quot;, &quot;的&quot;, &quot;首都&quot;, &quot;是&quot;]</code>，第 0 行预测 <code>&quot;的&quot;</code>、第 1 行预测 <code>&quot;首都&quot;</code>、第 2 行预测 <code>&quot;是&quot;</code>、第 3 行预测 <code>&quot;北京&quot;</code>——一次前向同时监督 4 个位置，训练效率拉满；</li>
+<li><span class="list-bullet"></span><strong>推理生成时只看最后一行</strong>：前面 3 个位置的词用户已经给出来了，只有最后一个位置（<code>&quot;是&quot;</code>）对应的那一行分数，是在预测尚未生成的第 5 个词。</li>
+</ul>
+</li>
+<li><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><strong>Q：训练和推理时，Transformer 的跑法有什么区别？</strong>
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>训练</strong>：整条长句所有词已知，靠因果掩码挡住未来词，<strong>整句一次性并行算完</strong>；</li>
+<li><span class="list-bullet"></span><strong>推理</strong>：分为 <strong>Prefill（首字预填充）</strong>（一次性并行吃掉整个 Prompt，填满各层的 KV Cache）和 <strong>Decode（逐词生成）</strong>（每步只送入刚生成的 1 个新词，读取历史 KV Cache 算出下一个词，循环往复直到吐出 <code>&lt;EOS></code> 结束符）。</li>
+</ul>
+</li>
+<li><strong>Q：Transformer 只能处理文字吗？</strong><br/>
+<strong>完全不是。</strong> Transformer 本质上是一台<strong>通用序列处理器</strong>——它根本不在乎输入数组 <code>[N, d]</code> 原本是什么。只要能把图片切成小块变成向量（ViT / VLM）、把音频切成时间帧、把蛋白质原子或机器人关节动作编码成向量序列，都能原封不动地喂进同一台 Transformer。</li>
+</ol></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="六本地运行验证" data-heading="六、本地运行验证"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>六、本地运行验证<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#六本地运行验证" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>运行本篇配套的纯 NumPy 迷你 Transformer 脚本，亲眼看到一句话穿过 2 层完整 Block、拼回新词开启第 2 轮自回归循环，以及真实 8B 模型的精确参数分布：</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="bash" data-theme="github-light github-dark"><code data-language="bash" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function">python</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;" data-token-type="string"> demos/00_transformer_block_walkthrough.py</span></span></code></pre></figure></div>
+<div class="el-p"><p>实跑输出摘要（与上文逐位一致）：</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>输入文本: ['中国', '的', '首都', '是']  ->  Token IDs: [0, 1, 2, 3]</span></span>
+<span data-line><span>  [Embedding] 查表后 -> shape=(4, 8), 初始范数=1.179</span></span>
+<span data-line><span>  [Layer 0] 走出 Block -> shape=(4, 8), attn增量范数=1.807, ffn增量范数=2.897, 残差流总范数=4.398</span></span>
+<span data-line><span>  [Layer 1] 走出 Block -> shape=(4, 8), attn增量范数=1.633, ffn增量范数=1.161, 残差流总范数=5.010</span></span>
+<span data-line><span>  [LM Head]   投影回词表 -> shape=(4, 8)</span></span></code></pre></figure></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="七接下来把机身里的-4-大核心零件逐个拆开" data-heading="七、接下来：把机身里的 4 大核心零件逐个拆开"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>七、接下来：把机身里的 4 大核心零件逐个拆开<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#七接下来把机身里的-4-大核心零件逐个拆开" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>摸清了整台 Transformer 的骨架和数据流，接下来本章 4 篇会分别把机身里的关键零件拆到底：</p></div>
+<div class="el-ol"><ol>
+<li><a href="../02_现代llm核心架构/01_self-attention全解" class="internal internal-link" data-slug="02_现代llm核心架构/01_self-attention全解">01_Self-Attention全解</a> — 拆开 Block 上半部：Q/K/V 如何算点积、为什么要除以 <span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1828em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8572em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.8172em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1828em;"><span></span></span></span></span></span></span></span></span></span>、多头拆分与 FlashAttention</li>
+<li><a href="../02_现代llm核心架构/02_位置编码与rope" class="internal internal-link" data-slug="02_现代llm核心架构/02_位置编码与rope">02_位置编码与RoPE</a> — 解决“词序丢失”问题：二维旋转如何免费给出相对距离，以及长上下文外推</li>
+<li><a href="../02_现代llm核心架构/03_pre-ln、rmsnorm与swiglu" class="internal internal-link" data-slug="02_现代llm核心架构/03_pre-ln、rmsnorm与swiglu">03_Pre-LN、RMSNorm与SwiGLU</a> — 拆开稳压器与 Block 下半部：为什么 Pre-LN 能堆百层、RMSNorm 省在哪、SwiGLU 门控怎么筛选特征</li>
+<li><a href="../02_现代llm核心架构/04_kv_cache、gqa、mla与moe" class="internal internal-link" data-slug="02_现代llm核心架构/04_kv_cache、gqa、mla与moe">04_KV_Cache、GQA、MLA与MoE</a> — 解决规模化显存与算力账单：从 MHA 到 DeepSeek MLA，以及让总参数与激活算力解耦的 MoE</li>
+</ol></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>关系图谱</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>目录</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#一一句话讲透transformer-到底是什么" data-for="一一句话讲透transformer-到底是什么">一、一句话讲透：Transformer 到底是什么？</a></li><li class="depth-0"><a href="#二2017-原版-transformer-vs-今天的大模型为什么只留了右半边" data-for="二2017-原版-transformer-vs-今天的大模型为什么只留了右半边">二、2017 原版 Transformer vs 今天的大模型：为什么只留了“右半边”？</a></li><li class="depth-1"><a href="#1-2017-原版为什么需要双塔" data-for="1-2017-原版为什么需要双塔">1. 2017 原版为什么需要双塔？</a></li><li class="depth-1"><a href="#2-2018-之后的三条分叉与最终收敛" data-for="2-2018-之后的三条分叉与最终收敛">2. 2018 之后的三条分叉与最终收敛</a></li><li class="depth-1"><a href="#3-现代-decoder-only-把原版右塔的-6-个零件全换代了" data-for="3-现代-decoder-only-把原版右塔的-6-个零件全换代了">3. 现代 Decoder-only 把原版右塔的 6 个零件全换代了</a></li><li class="depth-0"><a href="#三端到端数据流一句话怎么穿过整台-transformer" data-for="三端到端数据流一句话怎么穿过整台-transformer">三、端到端数据流：一句话怎么穿过整台 Transformer？</a></li><li class="depth-1"><a href="#整台现代-llm-核心前向代码不到-25-行" data-for="整台现代-llm-核心前向代码不到-25-行">整台现代 LLM 核心前向代码（不到 25 行）</a></li><li class="depth-0"><a href="#四解剖单个-transformer-block为什么必须是attention--ffn--残差铁三角" data-for="四解剖单个-transformer-block为什么必须是attention--ffn--残差铁三角">四、解剖单个 Transformer Block：为什么必须是「Attention + FFN + 残差」铁三角？</a></li><li class="depth-1"><a href="#1-attention-管横向通信token-mixingffn-管纵向加工channel-mixing" data-for="1-attention-管横向通信token-mixingffn-管纵向加工channel-mixing">1. Attention 管「横向通信」（Token Mixing），FFN 管「纵向加工」（Channel Mixing）</a></li><li class="depth-1"><a href="#2-残差流x--x--才是真正的高速公路" data-for="2-残差流x--x--才是真正的高速公路">2. 残差流（x = x + ...）才是真正的“高速公路”</a></li><li class="depth-1"><a href="#3-真实-8b-大模型的参数到底花在了哪运行脚本实算账单" data-for="3-真实-8b-大模型的参数到底花在了哪运行脚本实算账单">3. 真实 8B 大模型的参数到底花在了哪？（运行脚本实算账单）</a></li><li class="depth-0"><a href="#五初学者最容易混淆的-4-个核心问题" data-for="五初学者最容易混淆的-4-个核心问题">五、初学者最容易混淆的 4 个核心问题</a></li><li class="depth-0"><a href="#六本地运行验证" data-for="六本地运行验证">六、本地运行验证</a></li><li class="depth-0"><a href="#七接下来把机身里的-4-大核心零件逐个拆开" data-for="七接下来把机身里的-4-大核心零件逐个拆开">七、接下来：把机身里的 4 大核心零件逐个拆开</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>反向链接</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../00_全景导航" class="internal">· 现代 AI 与大模型全景鸟瞰</a></li><li><a href="../00_配套代码与本地运行指南" class="internal">· 配套 Python 验证代码与本地运行指南</a></li><li><a href="../02_现代llm核心架构/01_self-attention全解" class="internal">01 · Self-Attention 全解</a></li><li><a href="../" class="internal">现代 AI 与大模型全景鸟瞰</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.5.0</a> © 2026</p><ul><li><a href="https://blacklemi3.github.io/ai-kb/00_ai全景白板.canvas">全景白板</a></li><li><a href="https://blacklemi3.github.io/ai-kb/00_ai发展简史与技术版图">发展简史</a></li><li><a href="https://github.com/blacklemi3/ai-kb-demos">配套代码仓</a></li><li><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0 (署名·非商用)</a></li><li><a href="mailto:blacklemi@163.com">联系作者 (blacklemi@163.com)</a></li></ul></footer></div></div></body><script src="../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-839fec2f.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../static/resource-after-4d17ca64.js" type="application/javascript" data-persist="true"></script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../postscript-952f8030.js" type="module" data-persist="true"></script></html>
